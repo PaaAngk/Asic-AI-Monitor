@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ESP32 Miner Monitor</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="icon" href="data:,">
+</head>
+<body>
+
+    <!-- Header -->
+    <header>
+        <div class="brand">ASIC Monitor <span id="fw-ver">v1.0</span></div>
+        <div class="sys-stats">
+            <span>RAM: <b id="sys-heap">---</b></span>
+            <span>Uptime: <b id="sys-uptime">---</b></span>
+            <span>WiFi: <b id="sys-rssi">---</b></span>
+        </div>
+    </header>
+
+    <!-- Navigation -->
+    <nav>
+        <button class="nav-btn active" onclick="showTab('dashboard')">Dashboard</button>
+        <button class="nav-btn" onclick="showTab('settings')">Settings</button>
+        <button class="nav-btn" onclick="showTab('logs')">System Logs</button>
+    </nav>
+
+    <!-- Main Content -->
+    <main>
+        <!-- TAB: Dashboard -->
+        <section id="dashboard" class="tab-content active">
+            <div class="toolbar">
+                <h2>Miner Status</h2>
+                <button onclick="fetchMiners()">Refresh Now</button>
+            </div>
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Status</th>
+                            <th>IP Address</th>
+                            <th>Type</th>
+                            <th>Hashrate (RT)</th>
+                            <th>Temps (Chip)</th>
+                            <th>Fans (RPM)</th>
+                            <th>Message</th>
+                        </tr>
+                    </thead>
+                    <tbody id="miner-list">
+                        <!-- Rows injected by JS -->
+                        <tr><td colspan="7" style="text-align:center">Loading...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- TAB: Settings -->
+        <section id="settings" class="tab-content">
+            <h2>Configuration</h2>
+            <form id="config-form" onsubmit="saveConfig(event)">
+                
+                <div class="card">
+                    <h3>WiFi Settings</h3>
+                    <div class="form-group">
+                        <label>SSID</label>
+                        <input type="text" id="cfg-ssid" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Password</label>
+                        <input type="password" id="cfg-pass">
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h3>System</h3>
+                    <div class="form-group">
+                        <label>Poll Interval (sec)</label>
+                        <input type="number" id="cfg-interval" min="5" max="3600">
+                    </div>
+                    <div class="form-group">
+                        <label>Max Parallel Conn</label>
+                        <input type="number" id="cfg-parallel" min="1" max="5">
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h3>Miners List</h3>
+                    <textarea id="cfg-miners-json" rows="10" placeholder='[{"ip":"192.168.1.10", "type":1, "enabled":true}]'></textarea>
+                    <small>Format: JSON Array. Type: 1=Antminer, 2=IceRiver</small>
+                </div>
+
+                <div class="actions">
+                    <button type="submit" class="btn-primary">Save & Reboot</button>
+                    <button type="button" class="btn-danger" onclick="rebootDevice()">Reboot Only</button>
+                </div>
+            </form>
+        </section>
+
+        <!-- TAB: Logs -->
+        <section id="logs" class="tab-content">
+            <div class="toolbar">
+                <h2>System Logs</h2>
+                <button onclick="fetchLogs()">Refresh Logs</button>
+            </div>
+            <pre id="log-viewer">Loading logs...</pre>
+        </section>
+    </main>
+
+    <script src="app.js"></script>
+</body>
+</html>
